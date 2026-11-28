@@ -44,6 +44,12 @@
       };
 
       engines = [
+        # Disable Brave web scraping (returns opaque /go/v1/ anti-scraping redirect links)
+        {
+          name = "brave";
+          disabled = true;
+        }
+
         # Self-hosted Forgejo Git search
         {
           name = "forgejo";
