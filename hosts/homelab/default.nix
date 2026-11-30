@@ -65,6 +65,7 @@
     ../../modules/services/containers/angi.nix
     ../../modules/services/containers/netronome.nix
     ../../modules/services/containers/internet-tracker.nix
+    ../../modules/services/containers/thchat.nix
 
     # Virtual Machines (MicroVM)
     ../../modules/services/vms/common.nix

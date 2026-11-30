@@ -207,6 +207,12 @@
             entryPoints = [ "websecure" ];
             tls = { };
           };
+          thchat = {
+            rule = "Host(`thchat.dominikstahl.dev`)";
+            service = "thchat";
+            entryPoints = [ "websecure" ];
+            tls = { };
+          };
           searxng = {
             rule = "Host(`search.dominikstahl.dev`)";
             service = "searxng";
@@ -488,6 +494,7 @@
           authentik.loadBalancer.servers = [ { url = "http://127.0.0.1:9000"; } ];
           adguard.loadBalancer.servers = [ { url = "http://127.0.0.1:3001"; } ];
           thelounge.loadBalancer.servers = [ { url = "http://127.0.0.1:9001"; } ];
+          thchat.loadBalancer.servers = [ { url = "http://127.0.0.1:6664"; } ];
           searxng.loadBalancer.servers = [ { url = "http://127.0.0.1:8888"; } ];
           radarr.loadBalancer.servers = [ { url = "http://127.0.0.1:7878"; } ];
           sonarr.loadBalancer.servers = [ { url = "http://127.0.0.1:8989"; } ];
