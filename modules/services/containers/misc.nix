@@ -71,7 +71,7 @@
 
     # Unpackerr (automated archive extraction for media downloads)
     unpackerr = {
-      image = "docker.io/golift/unpackerr:v1.0.1";
+      image = "docker.io/golift/unpackerr:v1.1.0";
       autoStart = true;
       extraOptions = [
         "--network=host"
