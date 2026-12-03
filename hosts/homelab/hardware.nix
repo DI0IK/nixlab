@@ -44,4 +44,17 @@
     "net.core.rmem_max" = 16777216;
     "net.core.wmem_max" = 16777216;
   };
+
+  # Work around Intel I219-LM (e1000e) "Detected Hardware Unit Hang" TX stalls
+  systemd.services.e1000e-offload-fix = {
+    description = "Disable TSO/GSO/GRO offloads on eno1 (e1000e hang workaround)";
+    after = [ "sys-subsystem-net-devices-eno1.device" ];
+    bindsTo = [ "sys-subsystem-net-devices-eno1.device" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${pkgs.ethtool}/bin/ethtool -K eno1 tso off gso off gro off";
+    };
+  };
 }
