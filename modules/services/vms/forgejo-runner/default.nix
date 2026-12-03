@@ -240,6 +240,99 @@ in
             RestartSec = 10;
           };
         };
+
+        # SSH access for administration
+        services.openssh = {
+          enable = true;
+          settings = {
+            PermitRootLogin = "prohibit-password";
+            PasswordAuthentication = false;
+          };
+        };
+        users.users.root.openssh.authorizedKeys.keys = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGf6+LjSvCIHUVriHGRqQ1GVMJtW1DkfxCu0gE0SMUc1 dominik@fw13"
+          "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDNrhZ9q3SikMV7b7U/DqiGXAA3RO2lXlFX/Fgi8n2w2XQGhwRDzua1NaMwHNzjp2LFOz8tSlkB50RRp7HwFTjnIjKuIhn9hLSsdGmU5UhpnEeS1czO67E+e4bzzBqBX98xeALgNnzJJb68QGokEbvItVSVQP1zRAzEZqETM95ecbCm10gqMw7C7vHCFa1O+pVU3M31IhPZ/zscpSLFkPsbxTODgLn3sh75i+togN6zLtXfXfyz8ATIK2bibaaKu3s2n1Kvq9p+eUgzviGJcHuip8d+hNbiZhBnwTGiLCTa23ZzhO54G8DlOtUnpbAQlmERhHLaYSDKh2/UrGTmE09dExpRqounV0bZwrGNVBPe90xVku9XCbI5BjdXd0IkUzcHSaZMsehA0hCj7cvKTyrHp8N5SOOBJftK2XLJlMV0PhAUy1PD1R6SchdAWQO6/LJb4HETVLq99SS7AgJ1slw9GFUMC+YSI3q91STiat3Y/rAvmnCbQ0jc38g6YpF927Jhbi7+pMdMy0RDSeJ578WQ1dpzr4D9uGOXycW2Z3D33DseLrzHT8r+ps6TK0vTSJu2EEirMFzA0FcQ7pZfXer9FJx3l8VtxzT/JTzVmjkZ3h0tjKqsF4NndzFxB075tcSXMIEg+9smE5drT52dqqcvhzMobI5yzxLvastFiI7jUQ== openpgp:0x174207B6"
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILdkaglw78zVRC8BA3NZ62CA7WLvx1kUGLOsHOSlEOBJ root@homelab"
+        ];
+
+        # Node Exporter for MicroVM system metrics
+        services.prometheus.exporters.node = {
+          enable = true;
+          port = 9100;
+          listenAddress = "10.100.0.30";
+          enabledCollectors = [
+            "systemd"
+            "diskstats"
+            "cpu"
+            "meminfo"
+            "netdev"
+          ];
+        };
+
+        # Grafana Alloy for systemd-journal log scraping to host Loki
+        services.alloy = {
+          enable = true;
+          configPath = pkgs.writeText "config.alloy" ''
+            loki.relabel "journal" {
+              forward_to = []
+
+              rule {
+                source_labels = ["__journal__systemd_unit"]
+                target_label  = "unit"
+              }
+
+              rule {
+                source_labels = ["__journal__systemd_unit"]
+                regex         = "(.+)\\.service"
+                target_label  = "service_name"
+              }
+
+              rule {
+                source_labels = ["__journal__systemd_unit"]
+                regex         = "podman-(.+)\\.service"
+                target_label  = "service_name"
+              }
+
+              rule {
+                source_labels = ["service_name", "__journal_syslog_identifier", "__journal__comm"]
+                regex         = "^;*([^;]+).*"
+                target_label  = "service_name"
+              }
+
+              rule {
+                source_labels = ["service_name"]
+                regex         = "(.+)"
+                target_label  = "app"
+              }
+            }
+
+            loki.source.journal "read" {
+              forward_to    = [loki.write.host.receiver]
+              relabel_rules = loki.relabel.journal.rules
+              labels        = {
+                job  = "systemd-journal",
+                host = "forgejo-runner",
+              }
+              max_age       = "12h"
+              path          = "/var/log/journal"
+            }
+
+            loki.write "host" {
+              endpoint {
+                url = "http://10.100.0.1:3100/loki/api/v1/push"
+              }
+            }
+          '';
+        };
+
+        # Firewall inside the MicroVM
+        networking.firewall = {
+          enable = true;
+          interfaces.eth0.allowedTCPPorts = [
+            22 # SSH administration
+            9100 # Node Exporter (scraped by host Prometheus)
+          ];
+        };
       };
   };
 }

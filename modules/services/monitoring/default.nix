@@ -100,6 +100,14 @@
         ];
       }
       {
+        job_name = "forgejo-runner-node";
+        static_configs = [
+          {
+            targets = [ "10.100.0.30:9100" ];
+          }
+        ];
+      }
+      {
         job_name = "local-tempo";
         static_configs = [
           {

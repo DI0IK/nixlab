@@ -35,8 +35,11 @@
   # Strict firewall isolation for untrusted CI runners on br-microvm (10.100.0.30)
   # Prepend rules at the very top of INPUT and FORWARD chains:
   networking.firewall.extraCommands = ''
-    # 1. Block CI runner from communicating with the host itself
-    iptables -I INPUT 1 -i br-microvm -s 10.100.0.30 -j DROP
+    # 1. Allow return traffic for host-initiated connections (SSH, Prometheus scrape) and Loki log push
+    iptables -I INPUT 1 -i br-microvm -s 10.100.0.30 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+    iptables -I INPUT 2 -i br-microvm -s 10.100.0.30 -p tcp --dport 3100 -j ACCEPT
+    # Block all other traffic from CI runner to the host itself
+    iptables -I INPUT 3 -i br-microvm -s 10.100.0.30 -j DROP
 
     # 2. Block CI runner from accessing any RFC1918 / private / internal subnets
     iptables -I FORWARD 1 -i br-microvm -s 10.100.0.30 -d 10.0.0.0/8 -j DROP
