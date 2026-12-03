@@ -112,9 +112,10 @@ in
           ];
         };
 
-        # Periodic cleanup of old container images, stopped containers, and build cache
+        # Periodic cleanup of old container images, stopped containers, build cache, and Nix store
         systemd.services.podman-cleanup = {
-          description = "Clean up old Podman containers, images, and build cache";
+          description = "Clean up old Podman containers, images, build cache, and Nix store";
+          after = [ "nix-daemon.service" ];
           serviceConfig = {
             Type = "oneshot";
             ExecStart = pkgs.writeShellScript "podman-cleanup" ''
@@ -122,6 +123,8 @@ in
               ${pkgs.podman}/bin/podman container prune -f
               # Remove unused images and build cache older than 7 days
               ${pkgs.podman}/bin/podman system prune -a --volumes -f --filter "until=168h"
+              # Repair any stale host ro-store references in the guest Nix DB
+              ${pkgs.nix}/bin/nix-store --verify --check-contents --repair
             '';
           };
         };
@@ -134,6 +137,15 @@ in
             Persistent = true;
           };
         };
+
+        # Age-based cleanup for host-mode build caches not used in 14 days
+        systemd.tmpfiles.rules = [
+          "e /root/.cache - - - 14d"
+          "e /root/.gradle/caches - - - 14d"
+          "e /root/.cargo/registry - - - 14d"
+          "e /root/.cargo/git - - - 14d"
+          "e /root/.npm - - - 14d"
+        ];
 
         # In-guest zram swap: transparently compresses memory pages to avoid OOM on peak builds
         zramSwap = {
@@ -197,6 +209,8 @@ in
             "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
           ];
           auto-optimise-store = false;
+          min-free = 15 * 1024 * 1024 * 1024; # Trigger Nix GC below 15 GiB free
+          max-free = 30 * 1024 * 1024 * 1024; # Free up to 30 GiB when GC runs
         };
 
         # Forgejo Runner Daemon Service
