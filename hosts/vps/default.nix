@@ -52,6 +52,24 @@
     '';
   };
 
+  # ACME Wildcard Certificate for samdj.de Services
+  security.acme.certs."samdj" = {
+    domain = "samdj.de";
+    extraDomainNames = [
+      "*.samdj.de"
+    ];
+    dnsProvider = "cloudflare";
+    environmentFile = config.sops.templates."acme-cf.env".path;
+    group = "certs";
+    reloadServices = [
+      "haproxy.service"
+    ];
+    postRun = ''
+      cat fullchain.pem key.pem > full.pem
+      chmod 640 full.pem
+    '';
+  };
+
   # Grant HAProxy read permissions for certificates
   users.users.haproxy.extraGroups = [ "certs" ];
 

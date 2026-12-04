@@ -59,6 +59,17 @@
         ];
         persistentKeepalive = 25;
       }
+
+      # samdj.de Backend Host (Mailu, Nextcloud, Bitwarden, Portainer, Einkaufsliste)
+      {
+        publicKey = "0GAogfFnXnk8jmO69pJbZgbB3GirgBMqUT92gF1iFUs=";
+        allowedIPs = [
+          "172.30.32.15/32"
+          "fd86:ea04:1115::15/128"
+          "192.168.178.0/23"
+        ];
+        persistentKeepalive = 25;
+      }
     ];
   };
 }

@@ -31,6 +31,47 @@
         proto = "udp";
         destination = "172.30.32.3:34197";
       }
+      # Mailu mail server ports forwarded to samdj.de backend host
+      {
+        sourcePort = 25;
+        proto = "tcp";
+        destination = "172.30.32.15:25";
+      }
+      {
+        sourcePort = 110;
+        proto = "tcp";
+        destination = "172.30.32.15:110";
+      }
+      {
+        sourcePort = 143;
+        proto = "tcp";
+        destination = "172.30.32.15:143";
+      }
+      {
+        sourcePort = 465;
+        proto = "tcp";
+        destination = "172.30.32.15:465";
+      }
+      {
+        sourcePort = 587;
+        proto = "tcp";
+        destination = "172.30.32.15:587";
+      }
+      {
+        sourcePort = 993;
+        proto = "tcp";
+        destination = "172.30.32.15:993";
+      }
+      {
+        sourcePort = 995;
+        proto = "tcp";
+        destination = "172.30.32.15:995";
+      }
+      {
+        sourcePort = 4190;
+        proto = "tcp";
+        destination = "172.30.32.15:4190";
+      }
     ];
 
     extraCommands = ''
@@ -61,11 +102,19 @@
 
     allowedTCPPorts = [
       22 # Forgejo Git SSH forwarded to homelab
+      25 # Mailu SMTP
       80 # Public HTTP
+      110 # Mailu POP3
+      143 # Mailu IMAP
       443 # Public HTTPS
+      465 # Mailu SMTPS
+      587 # Mailu Submission
       853 # AdGuard DNS-over-TLS forwarded to homelab
+      993 # Mailu IMAPS
+      995 # Mailu POP3S
       2022 # Calagopus SFTP forwarded to Wings
       2222 # Host OpenSSH management port
+      4190 # Mailu ManageSieve
       25565 # Minecraft Java forwarded to Wings
     ];
 
