@@ -65,7 +65,7 @@
       443 # Public HTTPS
       853 # AdGuard DNS-over-TLS forwarded to homelab
       2022 # Calagopus SFTP forwarded to Wings
-      22222 # Host OpenSSH management port
+      2222 # Host OpenSSH management port
       25565 # Minecraft Java forwarded to Wings
     ];
 

@@ -20,6 +20,7 @@
     ../../modules/services/network/wireguard-server.nix
     ../../modules/services/network/haproxy.nix
     ../../modules/services/network/vps-routing.nix
+    ../../modules/services/network/coturn.nix
 
     # External Monitoring & Alerting
     ../../modules/services/monitoring/gatus.nix
@@ -30,8 +31,8 @@
   networking.hostName = "vps";
   networking.domain = "dominikstahl.dev";
 
-  # VPS OpenSSH administration on dedicated port 22222 (port 22 is proxied to Forgejo Git SSH)
-  services.openssh.ports = [ 22222 ];
+  # VPS OpenSSH administration on dedicated port 2222 (port 22 is proxied to Forgejo Git SSH)
+  services.openssh.ports = [ 2222 ];
 
   # ACME Certificate for VPS Services (status & ntfy)
   security.acme.certs."vps-services" = {

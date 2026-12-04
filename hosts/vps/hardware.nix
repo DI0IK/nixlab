@@ -17,10 +17,11 @@
   boot.kernelModules = [ "tcp_bbr" ];
   boot.extraModulePackages = [ ];
 
-  # Systemd-boot EFI bootloader
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.systemd-boot.configurationLimit = 10;
-  boot.loader.efi.canTouchEfiVariables = true;
+  # GRUB BIOS bootloader (disko sets boot.loader.grub.devices from the EF02 partition)
+  boot.loader.grub.enable = true;
+
+  # Compressed in-memory swap to supplement 1G RAM
+  zramSwap.enable = true;
 
   # Stable, non-predictable interface naming (guarantees eth0 across cloud hypervisors)
   boot.kernelParams = [ "net.ifnames=0" ];
