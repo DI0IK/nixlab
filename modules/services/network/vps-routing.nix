@@ -35,42 +35,42 @@
       {
         sourcePort = 25;
         proto = "tcp";
-        destination = "172.30.32.15:25";
+        destination = "172.30.32.4:25";
       }
       {
         sourcePort = 110;
         proto = "tcp";
-        destination = "172.30.32.15:110";
+        destination = "172.30.32.4:110";
       }
       {
         sourcePort = 143;
         proto = "tcp";
-        destination = "172.30.32.15:143";
+        destination = "172.30.32.4:143";
       }
       {
         sourcePort = 465;
         proto = "tcp";
-        destination = "172.30.32.15:465";
+        destination = "172.30.32.4:465";
       }
       {
         sourcePort = 587;
         proto = "tcp";
-        destination = "172.30.32.15:587";
+        destination = "172.30.32.4:587";
       }
       {
         sourcePort = 993;
         proto = "tcp";
-        destination = "172.30.32.15:993";
+        destination = "172.30.32.4:993";
       }
       {
         sourcePort = 995;
         proto = "tcp";
-        destination = "172.30.32.15:995";
+        destination = "172.30.32.4:995";
       }
       {
         sourcePort = 4190;
         proto = "tcp";
-        destination = "172.30.32.15:4190";
+        destination = "172.30.32.4:4190";
       }
     ];
 

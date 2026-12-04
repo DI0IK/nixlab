@@ -37,7 +37,7 @@
 
       backend bk_samdj_http
         mode tcp
-        server samdj_http 172.30.32.15:80
+        server samdj_http 172.30.32.4:80
 
       # --- HTTPS (Port 443 with SNI Inspection) ---
       frontend ft_https
@@ -85,27 +85,27 @@
 
       backend bk_samdj_mailu
         mode http
-        server samdj_mailu 172.30.32.15:80
+        server samdj_mailu 172.30.32.4:80
 
       backend bk_samdj_bitwarden
         mode http
-        server samdj_bitwarden 172.30.32.15:36680
+        server samdj_bitwarden 172.30.32.4:36680
 
       backend bk_samdj_einkaufen
         mode http
-        server samdj_einkaufen 172.30.32.15:31234
+        server samdj_einkaufen 172.30.32.4:31234
 
       backend bk_samdj_einkaufenv2
         mode http
-        server samdj_einkaufenv2 172.30.32.15:31235
+        server samdj_einkaufenv2 172.30.32.4:31235
 
       backend bk_samdj_nextcloud
         mode http
-        server samdj_nextcloud 172.30.32.15:36580
+        server samdj_nextcloud 172.30.32.4:36580
 
       backend bk_samdj_portainer
         mode http
-        server samdj_portainer 172.30.32.15:29443 ssl verify none
+        server samdj_portainer 172.30.32.4:29443 ssl verify none
 
       # --- Forgejo Git SSH (Port 22) ---
       frontend ft_sftp
