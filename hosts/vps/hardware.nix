@@ -17,8 +17,10 @@
   boot.kernelModules = [ "tcp_bbr" ];
   boot.extraModulePackages = [ ];
 
-  # GRUB BIOS bootloader (disko sets boot.loader.grub.devices from the EF02 partition)
-  boot.loader.grub.enable = true;
+  # Systemd-boot EFI bootloader (Hetzner Cloud UEFI)
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 10;
+  boot.loader.efi.canTouchEfiVariables = true;
 
   # Compressed in-memory swap to supplement 1G RAM
   zramSwap.enable = true;

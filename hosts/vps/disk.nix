@@ -17,24 +17,20 @@
       content = {
         type = "gpt";
         partitions = {
-          boot = {
+          ESP = {
             priority = 1;
-            name = "boot";
-            size = "1M";
-            type = "EF02";
-          };
-          bootfs = {
-            priority = 2;
-            name = "bootfs";
+            name = "ESP";
             size = "512M";
+            type = "EF00";
             content = {
               type = "filesystem";
-              format = "ext4";
+              format = "vfat";
               mountpoint = "/boot";
+              mountOptions = [ "umask=0077" ];
             };
           };
           swap = {
-            priority = 3;
+            priority = 2;
             name = "swap";
             size = "2G";
             content = {
@@ -43,7 +39,7 @@
             };
           };
           root = {
-            priority = 4;
+            priority = 3;
             name = "root";
             size = "100%";
             content = {

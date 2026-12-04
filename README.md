@@ -2,7 +2,7 @@
 
 Declarative, multi-host NixOS configuration for:
 1. **Homelab (`homelab`)**: Bare-metal Dell OptiPlex (Intel Core i5-8500, 96GB RAM, ~2TB NVMe) with ephemeral `tmpfs` root.
-2. **Cloud Ingress VPS (`vps`)**: Public cloud gateway (KVM, BIOS/GRUB, `tmpfs` `/` + Btrfs `@persist`/`@nix`, `zramSwap`) providing WireGuard VPN hub, HAProxy SNI-routing with PROXY Protocol v2, Coturn STUN/TURN, Mailu/game server NAT forwarding, and independent external outage monitoring (Gatus + ntfy-sh).
+2. **Cloud Ingress VPS (`vps`)**: Public cloud gateway (Hetzner CX23, 2 vCPU, 4GB RAM, 40GB NVMe, UEFI, `tmpfs` `/` + Btrfs `@persist`/`@nix`, `zramSwap`) providing WireGuard VPN hub, HAProxy SNI-routing with PROXY Protocol v2, Coturn STUN/TURN, Mail/game server NAT forwarding, and independent external outage monitoring (Gatus + ntfy-sh).
 3. **`samdj` Services VM (`samdj`)**: Proxmox KVM/UEFI VM (`tmpfs` `/` + Btrfs `@persist`/`@nix`, `zramSwap`) running native `nixos-mailserver` (+ Roundcube), Nextcloud, Vaultwarden, UniFi, and Einkaufsliste v2 (Podman OCI), connected to `vps` via WireGuard (`172.30.32.4`).
 
 ---
@@ -30,7 +30,7 @@ Declarative, multi-host NixOS configuration for:
 
 ### Cloud Ingress VPS (`vps`)
 - **Storage & Partitions (`hosts/vps/disk.nix`)**:
-  - Declarative Disko layout with GPT, `1M` `EF02` BIOS boot partition (GRUB), `512M` `ext4` `/boot`, `2G` random-encrypted swap, `1G` `tmpfs` `/`, and Btrfs `@persist` + `@nix` (`compress=zstd`).
+  - Declarative Disko layout with GPT, `512M` FAT32 `EF00` `/boot` (`systemd-boot`), `2G` random-encrypted swap, `1G` `tmpfs` `/`, and Btrfs `@persist` + `@nix` (`compress=zstd`).
 - **WireGuard Hub & Dual-Port Access (`modules/services/network/wireguard-server.nix`)**:
   - Primary interface `wg0` listening on UDP `51820` (`mtu = 1350`) connecting Homelab (`.2`), Games Wing (`.3`), `samdj` (`.4`, plus `192.168.178.0/23`), Phone (`.10`), Tablet (`.11`), and Laptop (`.20`).
   - Kernel redirect forwarding OpenVPN UDP `1194` traffic to `51820` for restricted networks.
