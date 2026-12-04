@@ -22,7 +22,10 @@
 
     x509.useACMEHost = "mail.samdj.de";
 
-    dkim.enable = true;
+    dkim = {
+      enable = true;
+      defaults.selector = "dkim";
+    };
     listeners = {
       imap.enable = true;
       imaps.enable = true;
@@ -107,7 +110,10 @@
       /^anja\..*@samdj\.de$/      anja@samdj.de
       /^jrk\..*@samdj\.de$/       sven@samdj.de
     '';
-    settings.main.virtual_alias_maps = [ "pcre:/etc/postfix/virtual-regex" ];
+    settings.main = {
+      virtual_alias_maps = [ "pcre:/etc/postfix/virtual-regex" ];
+      smtp_bind_address = "172.30.32.4";
+    };
   };
 
   # Webmail (Roundcube) served on :80 over WireGuard for mail.samdj.de

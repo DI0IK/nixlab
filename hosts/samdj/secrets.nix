@@ -23,12 +23,6 @@
         mode = "0400";
       };
 
-      "wg-vps-psk" = {
-        owner = "root";
-        group = "root";
-        mode = "0400";
-      };
-
       "borg-repo-passphrase" = {
         owner = "root";
         group = "root";

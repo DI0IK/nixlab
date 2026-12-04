@@ -8,12 +8,20 @@ keys:
   # VPS host key (derived from /etc/ssh/ssh_host_ed25519_key via ssh-to-age)
   - &vps_host age13rfpyj026fgrsnw38hr27yll5w3a46vupaz9q2lx5wqj0t63l5eqkhp4p9
 
+  # samdj VM host key (derived from /persist/etc/ssh/ssh_host_ed25519_key via ssh-to-age)
+  - &samdj_host age1fjd6sedjdrnd3jfw7lp6lr7cvhgx8nrffpxvxlvtc22ukcce83nsxdwzja
+
 creation_rules:
   - path_regex: secrets/vps\.yaml$
     key_groups:
       - age:
           - *admin_yubikey
           - *vps_host
+  - path_regex: secrets/samdj\.yaml$
+    key_groups:
+      - age:
+          - *admin_yubikey
+          - *samdj_host
   - path_regex: secrets/.*\.yaml$
     key_groups:
       - age:

@@ -14,12 +14,11 @@
       {
         # Cloud Ingress VPS
         publicKey = "xp2zUi4Dx1wSQwZq3mKL7RwOIKFc9G12LyzinAj/8C4=";
-        presharedKeyFile = config.sops.secrets."wg-vps-psk".path;
-        # Update endpoint to the new merged VPS IP/domain at cutover
+        # Update endpoint to the new Netcup VPS IP at cutover
         endpoint = "vps.dominikstahl.dev:51820";
         allowedIPs = [
-          "172.30.32.0/24"
-          "fd86:ea04:1115::/64"
+          "0.0.0.0/0"
+          "::/0"
         ];
         persistentKeepalive = 25;
       }
