@@ -26,6 +26,9 @@
     ../../modules/services/monitoring/gatus.nix
     ../../modules/services/monitoring/ntfy.nix
     ../../modules/services/monitoring/node-exporter.nix
+
+    # Backup
+    ./backup.nix
   ];
 
   networking.hostName = "vps";

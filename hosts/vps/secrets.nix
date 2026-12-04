@@ -28,6 +28,12 @@
         group = "acme";
         mode = "0400";
       };
+
+      "borg-repo-passphrase" = {
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
     };
 
     templates."acme-cf.env" = {
