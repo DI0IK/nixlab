@@ -17,7 +17,7 @@
   boot.kernelModules = [ "tcp_bbr" ];
   boot.extraModulePackages = [ ];
 
-  # Systemd-boot EFI bootloader (Hetzner Cloud UEFI)
+  # Systemd-boot EFI bootloader (Netcup G12.5s UEFI)
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;

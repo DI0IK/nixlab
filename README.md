@@ -2,7 +2,7 @@
 
 Declarative, multi-host NixOS configuration for:
 1. **Homelab (`homelab`)**: Bare-metal Dell OptiPlex (Intel Core i5-8500, 96GB RAM, ~2TB NVMe) with ephemeral `tmpfs` root.
-2. **Cloud Ingress VPS (`vps`)**: Public cloud gateway (Hetzner CX23, 2 vCPU, 4GB RAM, 40GB NVMe, UEFI, `tmpfs` `/` + Btrfs `@persist`/`@nix`, `zramSwap`) providing WireGuard VPN hub, HAProxy SNI-routing with PROXY Protocol v2, Coturn STUN/TURN, Mail/game server NAT forwarding, and independent external outage monitoring (Gatus + ntfy-sh).
+2. **Cloud Ingress VPS (`vps`)**: Public cloud gateway (Netcup VPS Lite 1 G12.5s, 2 vCore x86, 4GB RAM, 80GB SSD, UEFI, `tmpfs` `/` + Btrfs `@persist`/`@nix`, `zramSwap`) providing WireGuard VPN hub, HAProxy SNI-routing with PROXY Protocol v2, Coturn STUN/TURN, Mail/game server NAT forwarding, and independent external outage monitoring (Gatus + ntfy-sh).
 3. **`samdj` Services VM (`samdj`)**: Proxmox KVM/UEFI VM (`tmpfs` `/` + Btrfs `@persist`/`@nix`, `zramSwap`) running native `nixos-mailserver` (+ Roundcube), Nextcloud, Vaultwarden, UniFi, and Einkaufsliste v2 (Podman OCI), connected to `vps` via WireGuard (`172.30.32.4`).
 
 ---
