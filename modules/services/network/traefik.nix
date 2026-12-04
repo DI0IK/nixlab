@@ -99,6 +99,11 @@
               updateMaxFailure = -1;
             };
           };
+          multiscrobbler-strip-prefix = {
+            stripPrefix = {
+              prefixes = [ "/api/listenbrainz/ytmusic" ];
+            };
+          };
           authentik = {
             forwardAuth = {
               address = "http://127.0.0.1:9000/outpost.goauthentik.io/auth/traefik";
@@ -271,6 +276,7 @@
           multiscrobbler-endpoint = {
             rule = "Host(`msc.dominikstahl.dev`) && PathPrefix(`/api/listenbrainz/ytmusic`)";
             service = "multiscrobbler";
+            middlewares = [ "multiscrobbler-strip-prefix" ];
             entryPoints = [ "websecure" ];
             priority = 100;
             tls = { };
