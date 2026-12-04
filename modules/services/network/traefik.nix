@@ -268,11 +268,19 @@
             entryPoints = [ "websecure" ];
             tls = { };
           };
+          multiscrobbler-endpoint = {
+            rule = "Host(`msc.dominikstahl.dev`) && PathPrefix(`/api/listenbrainz/ytmusic`)";
+            service = "multiscrobbler";
+            entryPoints = [ "websecure" ];
+            priority = 100;
+            tls = { };
+          };
           multiscrobbler = {
             rule = "Host(`msc.dominikstahl.dev`)";
             service = "multiscrobbler";
             middlewares = [ "authentik" ];
             entryPoints = [ "websecure" ];
+            priority = 50;
             tls = { };
           };
           koito = {
