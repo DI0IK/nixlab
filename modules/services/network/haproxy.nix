@@ -48,7 +48,7 @@
         tcp-request content accept if { req_ssl_hello_type 1 }
 
         # Route VPS services locally without tunnel roundtrips
-        use_backend bk_vps_local if { req_ssl_sni -i status.dominikstahl.dev ntfy.dominikstahl.dev admin-mail.samdj.de autoconfig.samdj.de mailu.samdj.de bitwarden.samdj.de einkaufen.samdj.de einkaufsliste.samdj.de einkaufslistev2.samdj.de nextcloud.samdj.de portainer.samdj.de }
+        use_backend bk_vps_local if { req_ssl_sni -i status.dominikstahl.dev ntfy.dominikstahl.dev mail.samdj.de bitwarden.samdj.de nextcloud.samdj.de einkaufen.samdj.de }
 
         # Forward all other homelab domains directly to homelab Traefik
         default_backend bk_homelab_https
@@ -68,12 +68,10 @@
         option forwardfor
         use_backend bk_gatus if { hdr(host) -i status.dominikstahl.dev }
         use_backend bk_ntfy if { hdr(host) -i ntfy.dominikstahl.dev }
-        use_backend bk_samdj_mailu if { hdr(host) -i admin-mail.samdj.de autoconfig.samdj.de mailu.samdj.de }
+        use_backend bk_samdj_mail if { hdr(host) -i mail.samdj.de }
         use_backend bk_samdj_bitwarden if { hdr(host) -i bitwarden.samdj.de }
-        use_backend bk_samdj_einkaufen if { hdr(host) -i einkaufen.samdj.de einkaufsliste.samdj.de }
-        use_backend bk_samdj_einkaufenv2 if { hdr(host) -i einkaufslistev2.samdj.de }
         use_backend bk_samdj_nextcloud if { hdr(host) -i nextcloud.samdj.de }
-        use_backend bk_samdj_portainer if { hdr(host) -i portainer.samdj.de }
+        use_backend bk_samdj_einkaufen if { hdr(host) -i einkaufen.samdj.de }
 
       backend bk_gatus
         mode http
@@ -83,29 +81,21 @@
         mode http
         server ntfy 127.0.0.1:2586
 
-      backend bk_samdj_mailu
+      backend bk_samdj_mail
         mode http
-        server samdj_mailu 172.30.32.4:80
+        server samdj_mail 172.30.32.4:80
 
       backend bk_samdj_bitwarden
         mode http
         server samdj_bitwarden 172.30.32.4:36680
 
-      backend bk_samdj_einkaufen
-        mode http
-        server samdj_einkaufen 172.30.32.4:31234
-
-      backend bk_samdj_einkaufenv2
-        mode http
-        server samdj_einkaufenv2 172.30.32.4:31235
-
       backend bk_samdj_nextcloud
         mode http
         server samdj_nextcloud 172.30.32.4:36580
 
-      backend bk_samdj_portainer
+      backend bk_samdj_einkaufen
         mode http
-        server samdj_portainer 172.30.32.4:29443 ssl verify none
+        server samdj_einkaufen 172.30.32.4:31235
 
       # --- Forgejo Git SSH (Port 22) ---
       frontend ft_sftp

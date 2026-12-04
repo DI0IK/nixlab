@@ -1,8 +1,9 @@
-# Bare-Metal NixOS Homelab (`nixlab`) & Cloud Ingress VPS
+# Bare-Metal NixOS Homelab (`nixlab`), Cloud Ingress VPS & `samdj` VM
 
 Declarative, multi-host NixOS configuration for:
-1. **Homelab (`homelab`)**: Bare-metal Dell OptiPlex (Intel Core i5-8500, 96GB RAM, ~2TB NVMe) with ephemeral tmpfs root.
-2. **Cloud Ingress VPS (`vps`)**: Public cloud gateway (IONOS KVM, 1 vCPU, 2GB RAM, 60GB SSD) providing WireGuard VPN hub, HAProxy SNI-routing with PROXY Protocol v2, game server NAT forwarding, and independent external outage monitoring (Gatus + ntfy-sh).
+1. **Homelab (`homelab`)**: Bare-metal Dell OptiPlex (Intel Core i5-8500, 96GB RAM, ~2TB NVMe) with ephemeral `tmpfs` root.
+2. **Cloud Ingress VPS (`vps`)**: Public cloud gateway (KVM, BIOS/GRUB, `tmpfs` `/` + Btrfs `@persist`/`@nix`, `zramSwap`) providing WireGuard VPN hub, HAProxy SNI-routing with PROXY Protocol v2, Coturn STUN/TURN, Mailu/game server NAT forwarding, and independent external outage monitoring (Gatus + ntfy-sh).
+3. **`samdj` Services VM (`samdj`)**: Proxmox KVM/UEFI VM (`tmpfs` `/` + Btrfs `@persist`/`@nix`, `zramSwap`) running native `nixos-mailserver` (+ Roundcube), Nextcloud, Vaultwarden, UniFi, and Einkaufsliste v2 (Podman OCI), connected to `vps` via WireGuard (`172.30.32.4`).
 
 ---
 
@@ -15,41 +16,51 @@ Declarative, multi-host NixOS configuration for:
   - Btrfs subvolumes: `@persist` mounted at `/persist` (`neededForBoot = true;`, `compress=zstd`), `@nix` at `/nix`, and a 32GB swapfile at `/.swapvol`.
   - NFS Shares: Declarative NFS mounts for media (`/data/media`) and Immich photo libraries (`/mnt/immich-library`, `/mnt/immich-external`, etc.).
 - **Automated Lifecycle & Updates**:
-  - **Renovate Bot**: Automatically updates flake inputs in Git and maintains `flake.lock` via automated PRs.
-  - **System Auto-Upgrade**: `system.autoUpgrade` runs daily at 04:00 AM, pulling directly from `github:DI0IK/nixlab#homelab` and rebuilding without forced reboots.
+  - **Renovate Bot**: Automatically updates flake inputs and OCI container digests in Git.
+  - **System Auto-Upgrade**: `system.autoUpgrade` runs daily at 04:00 AM, pulling from `github:DI0IK/nixlab#homelab`.
 - **Secrets Management**:
   - Encrypted via `sops-nix` using admin YubiKey and host Ed25519 SSH key (`/persist/etc/ssh/ssh_host_ed25519_key`).
 - **Databases & Cache**:
-  - Central host **PostgreSQL 16 with pgvector** (used by Forgejo, Authentik, Immich).
-  - Loopback trust authentication (`127.0.0.1:5432` and `/run/postgresql`).
-  - Central host **Valkey** daemon on `127.0.0.1:6379`.
+  - Central host **PostgreSQL 16 with pgvector** (Forgejo, Authentik, Immich) and **Valkey** on `127.0.0.1:6379`.
 - **Network & Ingress**:
   - WireGuard tunnel (`wg-vps`) connecting host to public VPS (`172.30.32.2`).
   - Traefik ingress with PROXY Protocol v2 and Let's Encrypt ACME certificates via Cloudflare DNS-01.
-- **Hardware Acceleration**:
-  - Intel UHD Graphics 630 QuickSync VA-API passthrough for media transcoding (Jellyfin).
 - **Automated Backups**:
   - Daily BorgBackup jobs targeting Hetzner Storage Box for persistent data and database dumps.
 
 ### Cloud Ingress VPS (`vps`)
-- **Storage & Partitions**:
-  - Declarative Disko layout with GPT, 512MB EFI/boot, 4GB random-encrypted swap partition, and ext4 root.
-- **WireGuard Hub & Dual-Port Access**:
-  - Primary interface `wg0` listening on UDP `51820` with MTU 1350 connecting Homelab (`.2`), Games Wing (`.3`), Laptop (`.20`), Phone (`.10`), and Tablet (`.11`).
-  - Kernel redirect forwarding OpenVPN UDP `1194` traffic to `51820` for bypass on restricted public/hotel Wi-Fi.
-  - Client-to-client routing and outbound internet NAT masquerade for mobile devices and game servers.
-- **HAProxy Ingress with SNI Routing & PROXY-v2**:
-  - Layer 4 SNI inspection on port 443:
-    - Homelab domains (`*.dominikstahl.dev`): Raw TCP pass-through with `send-proxy-v2` directly to `172.30.32.2:443`.
-    - VPS services (`status.dominikstahl.dev`, `ntfy.dominikstahl.dev`): Terminated locally on `127.0.0.1:8443` with an independent VPS certificate.
-  - Port 22 forwarded directly to Forgejo Git SSH (`172.30.32.2:2222`).
-  - Port 80 forwarded with PROXY-v2; Port 853 forwarded to AdGuard DoT.
-  - Admin SSH listening on dedicated port `22222`.
-- **Game Server Gateway (Calagopus Wings)**:
-  - Inbound DNAT forwarding for Minecraft (`25565`), Calagopus SFTP (`2022`), Valheim (`2456:2457`), Satisfactory (`7777`), Factorio (`34197`), and dynamic port ranges (`20000:20010`) to `172.30.32.3`.
+- **Storage & Partitions (`hosts/vps/disk.nix`)**:
+  - Declarative Disko layout with GPT, `1M` `EF02` BIOS boot partition (GRUB), `512M` `ext4` `/boot`, `2G` random-encrypted swap, `1G` `tmpfs` `/`, and Btrfs `@persist` + `@nix` (`compress=zstd`).
+- **WireGuard Hub & Dual-Port Access (`modules/services/network/wireguard-server.nix`)**:
+  - Primary interface `wg0` listening on UDP `51820` (`mtu = 1350`) connecting Homelab (`.2`), Games Wing (`.3`), `samdj` (`.4`, plus `192.168.178.0/23`), Phone (`.10`), Tablet (`.11`), and Laptop (`.20`).
+  - Kernel redirect forwarding OpenVPN UDP `1194` traffic to `51820` for restricted networks.
+- **HAProxy Ingress & SNI Routing (`modules/services/network/haproxy.nix`)**:
+  - Layer 4 SNI inspection on port `443`:
+    - Homelab domains (`*.dominikstahl.dev`): Raw TCP pass-through with `send-proxy-v2` to `172.30.32.2:443`.
+    - Local VPS services (`status.dominikstahl.dev`, `ntfy.dominikstahl.dev`) and `samdj.de` services (`mail.samdj.de`, `bitwarden.samdj.de`, `nextcloud.samdj.de`, `einkaufen.samdj.de`): Terminated locally on `127.0.0.1:8443` with Cloudflare DNS-01 ACME wildcard/service certs.
+  - Port `22` forwarded directly to Forgejo Git SSH (`172.30.32.2:2222`); Port `853` forwarded to AdGuard DoT.
+  - Admin SSH listening on port `2222`.
+- **NAT Forwarding (`modules/services/network/vps-routing.nix`)**:
+  - **Calagopus Wings (`172.30.32.3`):** Minecraft (`25565`), SFTP (`2022`), Valheim (`2456:2457`), Satisfactory (`7777`), Factorio (`34197`), and dynamic ports (`20000:20010`).
+  - **Mail (`172.30.32.4`):** SMTP/Submission/IMAP/POP3/ManageSieve (`25`, `110`, `143`, `465`, `587`, `993`, `995`, `4190`).
+- **Coturn STUN/TURN (`modules/services/network/coturn.nix`)**:
+  - Listening on `3478` (TCP/UDP) with relay range `49152:49252` (UDP) for `turn.dominikstahl.dev`.
 - **External Health Monitoring & Outage Alerting**:
-  - **Gatus**: Automated health monitoring of the WireGuard tunnel, public endpoints, and DNS.
-  - **ntfy-sh**: Self-hosted push notification server delivering immediate notifications to iOS and Android phones even if the homelab is completely offline.
+  - **Gatus** (`status.dominikstahl.dev`) + **ntfy-sh** (`ntfy.dominikstahl.dev`).
+
+### `samdj` Services VM (`samdj`)
+- **Storage & Partitions (`hosts/samdj/disk.nix`)**:
+  - Proxmox UEFI (OVMF) Disko layout: `2G` `tmpfs` `/`, `512M` FAT32 `/boot`, `4G` random-encrypted swap, and Btrfs `@persist` + `@nix` (`compress=zstd`).
+- **WireGuard Tunnel (`modules/services/network/wireguard-samdj.nix`)**:
+  - Connects to `vps` (`172.30.32.4/24`, `fd86:ea04:1115::4/64`) with post-quantum `PresharedKey` (`sops-nix`). All service ports are firewalled to `wg0` only (except SSH and UniFi on LAN).
+- **Native NixOS Services & Containers**:
+  - **Mail (`modules/services/apps/mail-samdj.nix`):** `nixos-mailserver` (`stateVersion = 5`) with Unbound DNSSEC resolver, Cloudflare DNS-01 ACME cert (`mail.samdj.de`), DKIM, PCRE regex virtual aliases, and Roundcube webmail.
+  - **Nextcloud (`modules/services/apps/nextcloud-samdj.nix`):** Native `nextcloud35` + MariaDB + Redis + `user_oidc` (Authentik SSO via `sso.dominikstahl.dev`) + `smbclient`.
+  - **Vaultwarden (`modules/services/apps/vaultwarden.nix`):** Native SQLite Vaultwarden (`bitwarden.samdj.de`).
+  - **UniFi (`modules/services/apps/unifi.nix`):** Native `services.unifi` on LAN.
+  - **Einkaufsliste (`modules/services/containers/einkaufsliste.nix`):** Podman OCI container (`einkaufen.samdj.de`).
+- **Automated Backups & Monitoring**:
+  - Daily BorgBackup (`hosts/samdj/backup.nix`) to Hetzner Storage Box; Prometheus `node-exporter` scraped by `homelab` at `172.30.32.4:9100`.
 
 ---
 
@@ -57,83 +68,57 @@ Declarative, multi-host NixOS configuration for:
 
 ```
 homelab-nix/
-├── flake.nix                       <-- Multi-host flake inputs and system outputs (homelab & vps)
+├── flake.nix                       <-- Multi-host flake (homelab, vps, samdj)
 ├── flake.lock                      <-- Lockfile maintained by Renovate
 ├── .sops.yaml                      <-- SOPS recipient keys (Admin YubiKey + host age keys)
 ├── secrets/
 │   ├── secrets.yaml                <-- Homelab encrypted secrets
-│   └── vps.yaml                    <-- VPS encrypted secrets (least-privilege isolation)
+│   ├── vps.yaml                    <-- VPS encrypted secrets
+│   └── samdj.yaml                  <-- samdj VM secrets (encrypt with sops before deploy)
 ├── hosts/
 │   ├── homelab/                    <-- Bare-metal homelab host configuration
-│   │   ├── default.nix             <-- Host entrypoint
-│   │   ├── hardware.nix            <-- Intel microcode, QuickSync VA-API, sysctl
-│   │   └── disk.nix                <-- Disko layout (tmpfs root, Btrfs subvolumes, /persist)
-│   └── vps/                        <-- Cloud Ingress VPS configuration
-│       ├── default.nix             <-- Host entrypoint (SSH port 22222, base modules)
-│       ├── disk.nix                <-- Disko layout (ext4 root, 4GB random-encrypted swap)
-│       ├── hardware.nix            <-- VirtIO modules, net.ifnames=0 (eth0), sysctl
-│       ├── wireguard.nix           <-- WireGuard server & peers
-│       ├── haproxy.nix             <-- SNI-based TCP reverse proxy & local SSL termination
-│       ├── routing.nix             <-- Declarative firewall, DNAT game rules & OpenVPN redirect
-│       ├── monitoring.nix          <-- Gatus health checks, ntfy-sh push notifications, ACME
-│       └── secrets.nix             <-- SOPS secrets definition for VPS
+│   ├── vps/                        <-- Cloud Ingress VPS configuration
+│   └── samdj/                      <-- Proxmox samdj services VM configuration
 └── modules/
-    ├── core/                       <-- Nix settings, base packages, users, auto-upgrades
-    ├── security/                   <-- Hardened SSH, firewall, SOPS integration, ACME, CrowdSec
-    └── services/                   <-- Homelab services (databases, media, apps, containers, vms)
+    ├── core/                       <-- Nix settings, base packages, users, impermanence
+    ├── security/                   <-- Hardened SSH, firewall, SOPS, ACME, CrowdSec
+    └── services/                   <-- Databases, media, apps, containers, network, monitoring
 ```
 
 ---
 
 ## Management & Operations
 
-### Local Rebuild & Deployment
+### Remote Rebuild & Deployment
 
-Rebuild and switch system configuration locally:
 ```bash
-sudo nixos-rebuild switch --flake .#homelab
-```
-
-Deploy to homelab remotely:
-```bash
+# Homelab
 nixos-rebuild switch --flake .#homelab --target-host dominik@homelab --use-remote-sudo
+
+# Cloud Ingress VPS
+nixos-rebuild switch --flake .#vps --target-host root@<vps-ip> --target-port 2222
+
+# samdj Proxmox VM
+nixos-rebuild switch --flake .#samdj --target-host dominik@192.168.179.102 --use-remote-sudo
 ```
 
-Deploy to VPS remotely:
+Initial installation via `nixos-anywhere`:
 ```bash
-nixos-rebuild switch --flake .#vps --target-host root@<vps-ip> --target-port 22222
-```
-
-Initial installation of a new VPS via `nixos-anywhere`:
-```bash
-nix run github:nix-community/nixos-anywhere -- --flake .#vps root@<new-vps-ip> -p 22
+nix run github:nix-community/nixos-anywhere -- --flake .#vps --extra-files ./extra root@<new-vps-ip> -p 2222
+nix run github:nix-community/nixos-anywhere -- --flake .#samdj --extra-files ./extra root@<new-samdj-ip> -p 22
 ```
 
 ### Flake Evaluation & Formatting
-Verify flake evaluation:
 ```bash
-nix build .#nixosConfigurations.homelab.config.system.build.toplevel --dry-run
-nix build .#nixosConfigurations.vps.config.system.build.toplevel --dry-run
-```
-
-Format code:
-```bash
-nix run nixpkgs#nixfmt-tree .
+nix eval .#nixosConfigurations.homelab.config.system.build.toplevel.drvPath
+nix eval .#nixosConfigurations.vps.config.system.build.toplevel.drvPath
+nix eval .#nixosConfigurations.samdj.config.system.build.toplevel.drvPath
+nix fmt
 ```
 
 ### Managing Secrets
-Edit secrets files using SOPS:
 ```bash
-# Homelab secrets
 sops secrets/secrets.yaml
-
-# VPS secrets
 sops secrets/vps.yaml
-```
-
-### Monitoring System Auto-Upgrades
-Check auto-upgrade timer and execution logs:
-```bash
-systemctl status nixos-upgrade.timer
-journalctl -u nixos-upgrade.service -e
+sops secrets/samdj.yaml
 ```

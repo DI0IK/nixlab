@@ -23,6 +23,11 @@
       url = "github:microvm-nix/microvm.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    nixos-mailserver = {
+      url = "gitlab:simple-nixos-mailserver/nixos-mailserver";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -33,6 +38,7 @@
       sops-nix,
       impermanence,
       microvm,
+      nixos-mailserver,
       ...
     }@inputs:
     let
@@ -59,6 +65,18 @@
           sops-nix.nixosModules.sops
           impermanence.nixosModules.impermanence
           ./hosts/vps
+        ];
+      };
+
+      nixosConfigurations.samdj = nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit inputs; };
+        modules = [
+          disko.nixosModules.disko
+          sops-nix.nixosModules.sops
+          impermanence.nixosModules.impermanence
+          nixos-mailserver.nixosModules.default
+          ./hosts/samdj
         ];
       };
 

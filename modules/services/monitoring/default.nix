@@ -116,6 +116,14 @@
         ];
       }
       {
+        job_name = "samdj-node";
+        static_configs = [
+          {
+            targets = [ "172.30.32.4:9100" ];
+          }
+        ];
+      }
+      {
         job_name = "local-tempo";
         static_configs = [
           {
