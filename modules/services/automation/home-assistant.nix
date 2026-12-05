@@ -28,6 +28,7 @@
       "backup"
       "modbus"
       "prometheus"
+      "denonavr"
     ];
   };
 
