@@ -87,7 +87,7 @@
 
     # Qui (web interface for torrents)
     qui = {
-      image = "ghcr.io/hotio/qui:release-v1.38.0";
+      image = "ghcr.io/hotio/qui:release-v1.39.0";
       autoStart = true;
       extraOptions = [
         "--network=host"
