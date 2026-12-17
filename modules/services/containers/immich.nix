@@ -3,7 +3,7 @@
 {
   virtualisation.oci-containers.containers = {
     immich-server = {
-      image = "ghcr.io/immich-app/immich-server:v3.4.2";
+      image = "ghcr.io/immich-app/immich-server:v3.4.3";
       autoStart = true;
       extraOptions = [
         "--network=host"
@@ -32,7 +32,7 @@
     };
 
     immich-machine-learning = {
-      image = "ghcr.io/immich-app/immich-machine-learning:v3.4.1-openvino";
+      image = "ghcr.io/immich-app/immich-machine-learning:v3.4.3-openvino";
       autoStart = true;
       extraOptions = [
         "--network=host"
