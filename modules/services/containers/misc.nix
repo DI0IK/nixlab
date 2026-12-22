@@ -110,6 +110,23 @@
       ];
     };
 
+    # Cross-seed (automated cross-seeding daemon for Sonarr/Radarr & Usenet imports)
+    cross-seed = {
+      image = "ghcr.io/cross-seed/cross-seed:6.13.10";
+      autoStart = true;
+      extraOptions = [
+        "--network=host"
+      ];
+      cmd = [ "daemon" ];
+      environment = {
+        TZ = "Europe/Berlin";
+      };
+      volumes = [
+        "/persist/var/lib/cross-seed:/config"
+        "/data/media:/data:rslave"
+      ];
+    };
+
     # Multiscrobbler (scrobble music from Navidrome/Jellyfin/Spotify to Last.fm/ListenBrainz)
     multiscrobbler = {
       image = "docker.io/foxxmd/multi-scrobbler:0.21.7";
@@ -187,6 +204,7 @@
     directories = [
       "/var/lib/unpackerr"
       "/var/lib/qui"
+      "/var/lib/cross-seed"
       "/var/lib/multiscrobbler"
       "/var/lib/koito"
     ];

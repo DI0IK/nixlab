@@ -1,5 +1,12 @@
-{ ... }:
+{ pkgs, ... }:
 
+let
+  xseedScript = pkgs.writeScript "xseed.sh" (
+    builtins.replaceStrings [ "#!/usr/bin/env bash" ] [ "#!${pkgs.bash}/bin/bash" ] (
+      builtins.readFile ./xseed.sh
+    )
+  );
+in
 {
   # Shared media group for cross-service library permissions
   users.groups.media = { };
@@ -42,6 +49,23 @@
 
   # Grant Jellyfin access to the shared media group
   users.users.jellyfin.extraGroups = [ "media" ];
+
+  # Provide bash and curl for the xseed.sh webhook script
+  systemd.services.radarr.path = [
+    pkgs.bash
+    pkgs.curl
+  ];
+  systemd.services.sonarr.path = [
+    pkgs.bash
+    pkgs.curl
+  ];
+
+  # Link declarative xseed.sh into Radarr and Sonarr config dirs
+  # Reads optional per-service .env (e.g., XSEED_APIKEY) from the same directory
+  systemd.tmpfiles.rules = [
+    "L+ /var/lib/radarr/.config/Radarr/xseed.sh - - - - ${xseedScript}"
+    "L+ /var/lib/sonarr/.config/NzbDrone/xseed.sh - - - - ${xseedScript}"
+  ];
 
   # Impermanence persistence for Arr configurations and databases
   environment.persistence."/persist" = {
