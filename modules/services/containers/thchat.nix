@@ -19,7 +19,7 @@
 
   # Declarative directory creation for persistent database and uploads
   systemd.tmpfiles.rules = [
-    "d /persist/var/lib/thchat 0755 root root -"
+    "d /persist/var/lib/thchat 0755 100 101 -"
   ];
 
   # Impermanence persistence for thchat data
