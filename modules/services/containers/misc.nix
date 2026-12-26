@@ -148,7 +148,7 @@
 
     # Koito (Scrobble / Maloja alternative server)
     koito = {
-      image = "docker.io/gabehf/koito:v0.3.2";
+      image = "docker.io/gabehf/koito:v0.3.3";
       autoStart = true;
       extraOptions = [
         "--network=host"
