@@ -2,7 +2,9 @@
 
 let
   mcRouterSyncScript = pkgs.writeScript "mc-router-sync" (builtins.readFile ./mc-router-sync.py);
-  mcRouterInspectorScript = pkgs.writeScript "mc-router-inspector" (builtins.readFile ./mc-router-inspector.py);
+  mcRouterInspectorScript = pkgs.writeScript "mc-router-inspector" (
+    builtins.readFile ./mc-router-inspector.py
+  );
 
   limboConfig = (pkgs.formats.toml { }).generate "server.toml" {
     bind = "127.0.0.1:25564";
