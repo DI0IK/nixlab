@@ -388,15 +388,6 @@
     provision = {
       enable = true;
 
-      # Declarative Dashboards
-      dashboards.settings.providers = [
-        {
-          name = "homelab";
-          type = "file";
-          options.path = ./dashboards;
-        }
-      ];
-
       # Declarative Data Sources
       datasources.settings.datasources = [
         {
