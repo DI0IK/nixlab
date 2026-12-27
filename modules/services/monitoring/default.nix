@@ -100,6 +100,15 @@
         ];
       }
       {
+        job_name = "mc-router-inspector";
+        scrape_interval = "15s";
+        static_configs = [
+          {
+            targets = [ "10.100.0.2:9105" ];
+          }
+        ];
+      }
+      {
         job_name = "forgejo-runner-node";
         static_configs = [
           {
@@ -378,6 +387,15 @@
 
     provision = {
       enable = true;
+
+      # Declarative Dashboards
+      dashboards.settings.providers = [
+        {
+          name = "homelab";
+          type = "file";
+          options.path = ./dashboards;
+        }
+      ];
 
       # Declarative Data Sources
       datasources.settings.datasources = [

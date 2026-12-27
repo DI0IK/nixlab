@@ -61,6 +61,7 @@ class DockerClient:
                         continue
 
 docker = DockerClient(DOCKER_SOCKET)
+container_domains = {}
 
 def router_request(path, method="GET", payload=None):
     url = f"{ROUTER_API}{path}"
@@ -137,6 +138,7 @@ def sync_all_running():
         for c in containers:
             domain, target = extract_route_metadata(get_container_info(c["Id"]))
             if domain and target:
+                container_domains[c["Id"]] = domain
                 print(f"[SYNC] Mapping {domain} -> {target}")
                 router_request("/routes", method="POST", payload={
                     "serverAddress": domain,
@@ -159,6 +161,7 @@ def main():
             info = get_container_info(container_id)
             domain, target = extract_route_metadata(info)
             if domain and target:
+                container_domains[container_id] = domain
                 print(f"[EVENT] Container started: Registering {domain} -> {target}")
                 router_request("/routes", method="POST", payload={
                     "serverAddress": domain,
@@ -166,11 +169,8 @@ def main():
                 })
 
         elif action in ("die", "stop", "destroy"):
-            attributes = event.get("Actor", {}).get("Attributes", {})
-            domain = attributes.get(f"env:{DOMAIN_ENV_KEY}")
+            domain = container_domains.pop(container_id, None)
             if domain:
-                if "." not in domain:
-                    domain = f"{domain}{BASE_DOMAIN_SUFFIX}"
                 print(f"[EVENT] Container stopped: Deregistering {domain}")
                 router_request(f"/routes/{domain}", method="DELETE")
 

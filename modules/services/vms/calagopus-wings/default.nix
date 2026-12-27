@@ -2,6 +2,7 @@
 
 let
   mcRouterSyncScript = pkgs.writeScript "mc-router-sync" (builtins.readFile ./mc-router-sync.py);
+  mcRouterInspectorScript = pkgs.writeScript "mc-router-inspector" (builtins.readFile ./mc-router-inspector.py);
 
   limboConfig = (pkgs.formats.toml { }).generate "server.toml" {
     bind = "127.0.0.1:25564";
@@ -220,6 +221,7 @@ in
           "d /tmp/calagopus-wings 0755 root root -"
           "d /var/lib/calagopus-config 0750 root root -"
           "d /var/log/calagopus 0750 root root -"
+          "d /var/lib/mc-router-inspector 0750 root root -"
         ];
 
         # Ensure Limbo fallback is started before mc-router
@@ -242,6 +244,26 @@ in
           wantedBy = [ "multi-user.target" ];
           serviceConfig = {
             ExecStart = "${pkgs.python3}/bin/python3 ${mcRouterSyncScript}";
+            Restart = "always";
+            RestartSec = "5s";
+            User = "root";
+          };
+        };
+
+        # mc-router inspector & honeypot telemetry exporter
+        systemd.services.mc-router-inspector = {
+          description = "Inspect mc-router connections and enrich honeypot scans";
+          after = [
+            "docker-mc-router.service"
+            "network-online.target"
+          ];
+          wants = [
+            "docker-mc-router.service"
+          ];
+          wantedBy = [ "multi-user.target" ];
+          path = [ pkgs.systemd ];
+          serviceConfig = {
+            ExecStart = "${pkgs.python3}/bin/python3 ${mcRouterInspectorScript}";
             Restart = "always";
             RestartSec = "5s";
             User = "root";
@@ -345,7 +367,10 @@ in
         # Firewall inside the MicroVM
         networking.firewall = {
           enable = true;
-          interfaces.eth0.allowedTCPPorts = [ 9100 ]; # Allow host Prometheus scrape only on local bridge
+          interfaces.eth0.allowedTCPPorts = [
+            9100 # Allow host Prometheus scrape (node exporter) only on local bridge
+            9105 # Allow host Prometheus scrape (mc-router-inspector) only on local bridge
+          ];
           allowedTCPPorts = [
             22 # SSH administration
             2022 # Calagopus SFTP
