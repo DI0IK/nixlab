@@ -28,6 +28,12 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/goauthentik/**"],
       "groupName": "authentik"
+    },
+    {
+      "description": "Keep Calagopus panel and wings synchronized on identical releases",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/calagopus/**"],
+      "groupName": "calagopus"
     }
   ],
   "customManagers": [

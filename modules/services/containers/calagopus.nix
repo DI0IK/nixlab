@@ -29,7 +29,7 @@
 
   # Calagopus Game Server Management Panel
   virtualisation.oci-containers.containers.calagopus = {
-    image = "ghcr.io/calagopus/panel:latest";
+    image = "ghcr.io/calagopus/panel:1.2.11";
     autoStart = true;
     extraOptions = [
       "--network=host"

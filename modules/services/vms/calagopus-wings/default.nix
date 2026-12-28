@@ -194,7 +194,7 @@ in
 
             # Calagopus Wings daemon
             wings = {
-              image = "ghcr.io/calagopus/wings:latest";
+              image = "ghcr.io/calagopus/wings:1.2.11";
               autoStart = true;
               extraOptions = [
                 "--network=host"
