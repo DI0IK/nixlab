@@ -61,7 +61,7 @@
     ../../modules/services/containers/roomfinder-api.nix
     ../../modules/services/containers/nextcloud-archiver.nix
     ../../modules/services/containers/archive-viewer.nix
-    ../../modules/services/containers/angi.nix
+    # ../../modules/services/containers/angi.nix
     ../../modules/services/containers/netronome.nix
     ../../modules/services/containers/internet-tracker.nix
     ../../modules/services/containers/thchat.nix
