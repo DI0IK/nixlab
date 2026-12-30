@@ -112,7 +112,7 @@
 
     # Cross-seed (automated cross-seeding daemon for Sonarr/Radarr & Usenet imports)
     cross-seed = {
-      image = "ghcr.io/cross-seed/cross-seed:6.13.10";
+      image = "ghcr.io/cross-seed/cross-seed:6.13.11";
       autoStart = true;
       extraOptions = [
         "--network=host"
