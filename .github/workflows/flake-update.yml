@@ -55,3 +55,19 @@ jobs:
           git commit -m "chore(flake): daily flake update $(date +'%Y-%m-%d')" -m "$DIFF"
           git push origin main
 
+      - name: Notify Discord on failure
+        if: failure()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "DISCORD_WEBHOOK_URL not set, skipping notification."
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg content "❌ **Daily Flake Update** failed on \`${REPO}\`"$'\n'"${RUN_URL}" \
+            '{content: $content}')
+          curl -fsSL -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+
