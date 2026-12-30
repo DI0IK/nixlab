@@ -124,12 +124,6 @@
         mode = "0400";
       };
 
-      "tubearchivist-admin-pass" = {
-        owner = "root";
-        group = "root";
-        mode = "0400";
-      };
-
       "gitlab-token" = {
         owner = "root";
         group = "root";
@@ -398,15 +392,6 @@
               cronExpression: "0 10 * * *"
             watch:
               enabled: false
-        '';
-        owner = "root";
-        group = "root";
-        mode = "0400";
-      };
-
-      "tubearchivist.env" = {
-        content = ''
-          TA_PASSWORD=${config.sops.placeholder."tubearchivist-admin-pass"}
         '';
         owner = "root";
         group = "root";

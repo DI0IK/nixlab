@@ -32,7 +32,7 @@
     ../../modules/services/media/jellyfin.nix
     ../../modules/services/media/arr.nix
     ../../modules/services/media/navidrome.nix
-    ../../modules/services/media/tubearchivist.nix
+    # ../../modules/services/media/tubearchivist.nix
     ../../modules/services/media/audiobookshelf.nix
     ../../modules/services/media/kavita.nix
 
@@ -54,7 +54,7 @@
     ../../modules/services/containers/podman.nix
     ../../modules/services/containers/immich.nix
     ../../modules/services/containers/authentik.nix
-    ../../modules/services/containers/archivebox.nix
+    # ../../modules/services/containers/archivebox.nix
     ../../modules/services/containers/misc.nix
     ../../modules/services/containers/calagopus.nix
     ../../modules/services/containers/gitlab-time-analysis.nix

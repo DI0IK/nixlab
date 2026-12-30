@@ -316,12 +316,6 @@
             entryPoints = [ "websecure" ];
             tls = { };
           };
-          archivebox = {
-            rule = "Host(`archive.dominikstahl.dev`)";
-            service = "archivebox";
-            entryPoints = [ "websecure" ];
-            tls = { };
-          };
           guacamole = {
             rule = "Host(`guacamole.dominikstahl.dev`)";
             service = "guacamole";
@@ -382,12 +376,6 @@
             middlewares = [ "authentik" ];
             entryPoints = [ "websecure" ];
             priority = 50;
-            tls = { };
-          };
-          tubearchivist = {
-            rule = "Host(`tubearchivist.dominikstahl.dev`)";
-            service = "tubearchivist";
-            entryPoints = [ "websecure" ];
             tls = { };
           };
           kiwix = {
@@ -506,7 +494,6 @@
           koito.loadBalancer.servers = [ { url = "http://127.0.0.1:4110"; } ];
           redlib.loadBalancer.servers = [ { url = "http://127.0.0.1:8088"; } ];
           grafana.loadBalancer.servers = [ { url = "http://127.0.0.1:3005"; } ];
-          archivebox.loadBalancer.servers = [ { url = "http://127.0.0.1:8000"; } ];
           guacamole.loadBalancer.servers = [ { url = "http://127.0.0.1:8084"; } ];
           paperless.loadBalancer.servers = [ { url = "http://127.0.0.1:28010"; } ];
           panel.loadBalancer.servers = [ { url = "http://127.0.0.1:8008"; } ];
@@ -517,7 +504,6 @@
           matrix.loadBalancer.servers = [ { url = "http://127.0.0.1:6167"; } ];
           lemmy-backend.loadBalancer.servers = [ { url = "http://127.0.0.1:8536"; } ];
           lemmy-ui.loadBalancer.servers = [ { url = "http://127.0.0.1:8537"; } ];
-          tubearchivist.loadBalancer.servers = [ { url = "http://127.0.0.1:8005"; } ];
           kiwix.loadBalancer.servers = [ { url = "http://127.0.0.1:8095"; } ];
           gitlab-time-analysis.loadBalancer.servers = [ { url = "http://127.0.0.1:3020"; } ];
           gitlab-time-analysis-tinf25.loadBalancer.servers = [ { url = "http://127.0.0.1:3021"; } ];

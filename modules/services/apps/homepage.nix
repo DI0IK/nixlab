@@ -175,14 +175,6 @@
               siteMonitor = "http://127.0.0.1:5000";
             };
           }
-          {
-            "Tube Archivist" = {
-              icon = "tubearchivist.svg";
-              href = "https://tubearchivist.dominikstahl.dev";
-              description = "YouTube Archival";
-              siteMonitor = "http://127.0.0.1:8005/api/health/";
-            };
-          }
         ];
       }
       {
@@ -215,14 +207,6 @@
               href = "https://search.dominikstahl.dev";
               description = "Meta Search Engine";
               siteMonitor = "http://127.0.0.1:8888";
-            };
-          }
-          {
-            "ArchiveBox" = {
-              icon = "archivebox.svg";
-              href = "https://archive.dominikstahl.dev";
-              description = "Web Archiver";
-              siteMonitor = "http://127.0.0.1:8000";
             };
           }
           {
